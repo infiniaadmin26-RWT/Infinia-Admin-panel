@@ -10,6 +10,7 @@ export default function App() {
   const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
 
   // Use useRef to keep the token across renders
   const tokenRef = useRef(sessionStorage.getItem("token"));
@@ -88,15 +89,15 @@ export default function App() {
       console.log("login function call", `${baseUrl}/login/verify`);
       const response = await axios.post(`${baseUrl}/login/verify`, credentials);
       const { token } = response.data;
-      sessionStorage.setItem("token", token); 
+      sessionStorage.setItem("token", token);
       tokenRef.current = token;
-      localStorage.setItem("isAuthenticated", true); 
+      localStorage.setItem("isAuthenticated", true);
       toast.success("Logged in Successfully");
       setIsAuthenticated(true);
       navigate("/dashboard");
     } catch (error) {
       toast.error("Invalid Credentials");
-      console.log('Error ',error)
+      console.log("Error ", error);
       console.error("Login failed", error);
     }
   };
@@ -130,7 +131,11 @@ export default function App() {
   return (
     <>
       {isAuthenticated ? (
-        <Body onLogout={handleLogout} />
+        <Body
+          onLogout={handleLogout}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+        />
       ) : (
         <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
           <div className="w-[249px] ml-[500px]">

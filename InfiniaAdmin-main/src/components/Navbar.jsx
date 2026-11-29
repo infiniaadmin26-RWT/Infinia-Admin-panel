@@ -22,7 +22,7 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
           <img
             src={InfiniaLogo}
             alt="Infinia Logo"
-            className="h-8 w-auto object-contain"
+            className="h-10 w-auto object-contain"
           />
         </div>
 

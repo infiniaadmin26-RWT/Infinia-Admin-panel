@@ -1,121 +1,96 @@
-import React, { useState } from "react";
+import React from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+
 import { RiDashboardFill } from "react-icons/ri";
 import { IoHome } from "react-icons/io5";
 import { LiaBlogSolid } from "react-icons/lia";
-import { Link } from "react-router-dom";
 import { SiAboutdotme } from "react-icons/si";
 import { TbBrandSafari } from "react-icons/tb";
-import { MdOutlineEventSeat } from "react-icons/md";
-import { AiOutlineFontSize } from "react-icons/ai";
-import { MdProductionQuantityLimits } from "react-icons/md";
-import { FaImage } from "react-icons/fa";
+import { MdOutlineEventSeat, MdProductionQuantityLimits } from "react-icons/md";
 
-export default function Sidebar() {
-  const [isExpanded, setIsExpanded] = useState(true);
+import { NavLink } from "react-router-dom";
 
-  const toggleSidebar = () => {
-    setIsExpanded(!isExpanded);
-  };
+const menuItems = [
+  { name: "Dashboard", path: "/", icon: RiDashboardFill },
+  { name: "Home", path: "/home", icon: IoHome },
+  { name: "Blog", path: "/blog", icon: LiaBlogSolid },
+  { name: "About", path: "/about", icon: SiAboutdotme },
+  { name: "Brand", path: "/brand", icon: TbBrandSafari },
+  { name: "Events", path: "/event", icon: MdOutlineEventSeat },
+  { name: "Products", path: "/product", icon: MdProductionQuantityLimits },
+];
 
+export default function Sidebar({ darkMode, isExpanded, setIsExpanded }) {
   return (
-    <div
-      className={`h-[110vh] fixed mt-[100px] pt-5 transition-width duration-500 z-20 ${
-        isExpanded ? "w-[14%]" : "w-[5%]"
-      } bg-gray-100 shadow-lg`}
+    <aside
+      className={`fixed top-16 left-0 bottom-0 z-40
+        flex flex-col transition-all duration-300
+        border-r shadow-sm
+        ${isExpanded ? "w-[220px]" : "w-[65px]"}
+        ${
+          darkMode
+            ? "bg-slate-950 border-slate-800 text-gray-300"
+            : "bg-white border-gray-200 text-gray-500"
+        }`}
     >
-      <div className="pl-4 flex flex-col justify-between h-full">
-        <div>
-          <Link to="/">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <RiDashboardFill size={20} />
-              {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  DASHBOARD
-                </h3>
-              )}
-            </div>
-          </Link>
+      {/* MENU */}
+      <nav className="flex-1 px-2 py-5 space-y-1 overflow-y-auto">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
 
-          <Link to="/home">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <IoHome size={20} />
-              {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  HOME
-                </h3>
-              )}
-            </div>
-          </Link>
+          return (
+            <NavLink
+              key={item.name}
+              to={item.path}
+              end={item.path === "/"}
+              title={!isExpanded ? item.name : ""}
+              className={({ isActive }) => `
+                flex items-center gap-3 px-3 py-3
+                rounded-xl font-semibold text-sm
+                transition-all duration-200
+                ${
+                  isActive
+                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
+                    : darkMode
+                      ? "text-gray-400 hover:bg-slate-800 hover:text-white"
+                      : "text-gray-500 hover:bg-indigo-50 hover:text-indigo-700"
+                }
+                ${!isExpanded ? "justify-center px-2" : ""}
+              `}
+            >
+              <Icon className="text-lg shrink-0" />
 
-          <Link to="/blog">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <LiaBlogSolid size={20} />
               {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  BLOG
-                </h3>
+                <span className="whitespace-nowrap">{item.name}</span>
               )}
-            </div>
-          </Link>
+            </NavLink>
+          );
+        })}
+      </nav>
 
-          <Link to="/about">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <SiAboutdotme size={20} />
-              {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  ABOUT
-                </h3>
-              )}
-            </div>
-          </Link>
-
-          <Link to="/brand">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <TbBrandSafari size={20} />
-              {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  BRAND
-                </h3>
-              )}
-            </div>
-          </Link>
-
-          <Link to="/event">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <MdOutlineEventSeat size={20} />
-              {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  EVENTS
-                </h3>
-              )}
-            </div>
-          </Link>
-          <Link to="/product">
-            <div className="mt-4 flex items-center cursor-pointer w-full hover:bg-gray-200 p-2 rounded">
-              <MdProductionQuantityLimits size={20} />
-              {isExpanded && (
-                <h3 className="transition-all duration-500 text-lg font-bold ml-2">
-                  PRODUCTS
-                </h3>
-              )}
-            </div>
-          </Link>
-        </div>
-
-        <div
-          className={`absolute top-1/2 transform -translate-y-1/2 ${
-            isExpanded ? "left-[85%]" : "left-full"
-          } transition-left duration-500`}
+      {/* COLLAPSE BUTTON */}
+      <div
+        className={`p-3 border-t ${
+          darkMode ? "border-slate-800" : "border-gray-200"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setIsExpanded(!isExpanded)}
+          className={`w-full flex items-center justify-center gap-3
+            py-2.5 rounded-xl transition-all
+            ${
+              darkMode
+                ? "bg-slate-800 text-gray-300 hover:bg-slate-700"
+                : "bg-gray-100 text-gray-600 hover:bg-indigo-100 hover:text-indigo-700"
+            }`}
         >
-          <button
-            className="bg-gray-600 p-2 rounded-full focus:outline-none hover:bg-gray-500"
-            onClick={toggleSidebar}
-          >
-            {isExpanded ? <FaChevronLeft /> : <FaChevronRight />}
-          </button>
-        </div>
+          {isExpanded ? <FaChevronLeft /> : <FaChevronRight />}
+          {isExpanded && (
+            <span className="text-sm font-semibold">Collapse Sidebar</span>
+          )}
+        </button>
       </div>
-    </div>
+    </aside>
   );
 }

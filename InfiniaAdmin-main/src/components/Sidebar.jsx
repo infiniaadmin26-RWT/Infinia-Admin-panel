@@ -46,7 +46,7 @@ export default function Sidebar({ darkMode, isExpanded, setIsExpanded }) {
               title={!isExpanded ? item.name : ""}
               className={({ isActive }) => `
                 flex items-center gap-3 px-3 py-3
-                rounded-xl font-semibold text-sm
+                rounded-xl font-semibold text-lg
                 transition-all duration-200
                 ${
                   isActive
@@ -87,7 +87,7 @@ export default function Sidebar({ darkMode, isExpanded, setIsExpanded }) {
         >
           {isExpanded ? <FaChevronLeft /> : <FaChevronRight />}
           {isExpanded && (
-            <span className="text-sm font-semibold">Collapse Sidebar</span>
+            <span className="text-lg font-semibold">Collapse Sidebar</span>
           )}
         </button>
       </div>

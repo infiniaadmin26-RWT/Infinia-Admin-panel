@@ -77,6 +77,7 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
             </>
           )}
 
+<<<<<<< HEAD
 
 
         {/* DIVIDER */}
@@ -107,6 +108,39 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
 
         </button>
 
+=======
+        </button>
+
+
+        {/* DIVIDER */}
+        <div className={`hidden sm:block h-8 w-px ${
+          darkMode ? "bg-slate-700" : "bg-gray-200"
+        }`}></div>
+
+
+        {/* LOGOUT BUTTON */}
+        <button
+          onClick={onLogout}
+          title="Logout"
+          className={`flex items-center justify-center gap-2
+          p-2.5 rounded-xl transition-all duration-300
+          hover:scale-105 active:scale-95
+          ${
+            darkMode
+              ? "bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white"
+              : "bg-red-50 text-red-500 hover:bg-red-500 hover:text-white"
+          }`}
+        >
+
+          <RiLogoutCircleRLine className="text-2xl" />
+
+          <span className="hidden sm:block text-sm font-semibold">
+            Logout
+          </span>
+
+        </button>
+
+>>>>>>> 2fc13f9 (changed)
       </div>
 
     </nav>

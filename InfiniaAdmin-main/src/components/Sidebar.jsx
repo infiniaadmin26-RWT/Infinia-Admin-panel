@@ -1,96 +1,122 @@
-import React from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { useState } from "react";
+import heroImg from "./assets/hero.png";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "./assets/vite.svg";
+import "./App.css";
 
-import { RiDashboardFill } from "react-icons/ri";
-import { IoHome } from "react-icons/io5";
-import { LiaBlogSolid } from "react-icons/lia";
-import { SiAboutdotme } from "react-icons/si";
-import { TbBrandSafari } from "react-icons/tb";
-import { MdOutlineEventSeat, MdProductionQuantityLimits } from "react-icons/md";
+function App() {
+  const [count, setCount] = useState(0);
 
-import { NavLink } from "react-router-dom";
-
-const menuItems = [
-  { name: "Dashboard", path: "/", icon: RiDashboardFill },
-  { name: "Home", path: "/home", icon: IoHome },
-  { name: "Blog", path: "/blog", icon: LiaBlogSolid },
-  { name: "About", path: "/about", icon: SiAboutdotme },
-  { name: "Brand", path: "/brand", icon: TbBrandSafari },
-  { name: "Events", path: "/event", icon: MdOutlineEventSeat },
-  { name: "Products", path: "/product", icon: MdProductionQuantityLimits },
-];
-
-export default function Sidebar({ darkMode, isExpanded, setIsExpanded }) {
   return (
-    <aside
-      className={`fixed top-22 left-0 bottom-0 z-40
-        flex flex-col transition-all duration-300
-        border-r shadow-sm
-        ${isExpanded ? "w-[220px]" : "w-[65px]"}
-        ${
-          darkMode
-            ? "bg-slate-950 border-slate-800 text-gray-300"
-            : "bg-white border-gray-200 text-gray-500"
-        }`}
-    >
-      {/* MENU */}
-      <nav className="flex-1 px-2 py-5 space-y-1 overflow-y-auto">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <NavLink
-              key={item.name}
-              to={item.path}
-              end={item.path === "/"}
-              title={!isExpanded ? item.name : ""}
-              className={({ isActive }) => `
-                flex items-center gap-3 px-3 py-3
-                rounded-xl font-semibold text-lg
-                transition-all duration-200
-                ${
-                  isActive
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
-                    : darkMode
-                      ? "text-gray-400 hover:bg-slate-800 hover:text-white"
-                      : "text-gray-500 hover:bg-indigo-50 hover:text-indigo-700"
-                }
-                ${!isExpanded ? "justify-center px-2" : ""}
-              `}
-            >
-              <Icon className="text-lg shrink-0" />
-
-              {isExpanded && (
-                <span className="whitespace-nowrap">{item.name}</span>
-              )}
-            </NavLink>
-          );
-        })}
-      </nav>
-
-      {/* COLLAPSE BUTTON */}
-      <div
-        className={`p-3 border-t ${
-          darkMode ? "border-slate-800" : "border-gray-200"
-        }`}
-      >
+    <>
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={reactLogo} className="framework" alt="React logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Get started</h1>
+          <p>
+            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          </p>
+        </div>
         <button
           type="button"
-          onClick={() => setIsExpanded(!isExpanded)}
-          className={`w-full flex items-center justify-center gap-3
-            py-2.5 rounded-xl transition-all
-            ${
-              darkMode
-                ? "bg-slate-800 text-gray-300 hover:bg-slate-700"
-                : "bg-gray-100 text-gray-600 hover:bg-indigo-100 hover:text-indigo-700"
-            }`}
+          className="counter"
+          onClick={() => setCount((count) => count + 1)}
         >
-          {isExpanded ? <FaChevronLeft /> : <FaChevronRight />}
-          {isExpanded && (
-            <span className="text-lg font-semibold">Collapse Sidebar</span>
-          )}
+          Count is {count}
         </button>
-      </div>
-    </aside>
+      </section>
+
+      <div className="ticks"></div>
+
+      <section id="next-steps">
+        <div id="docs">
+          <svg className="icon" role="presentation" aria-hidden="true">
+            <use href="/icons.svg#documentation-icon"></use>
+          </svg>
+          <h2>Documentation</h2>
+          <p>Your questions, answered</p>
+          <ul>
+            <li>
+              <a href="https://vite.dev/" target="_blank">
+                <img className="logo" src={viteLogo} alt="" />
+                Explore Vite
+              </a>
+            </li>
+            <li>
+              <a href="https://react.dev/" target="_blank">
+                <img className="button-icon" src={reactLogo} alt="" />
+                Learn more
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div id="social">
+          <svg className="icon" role="presentation" aria-hidden="true">
+            <use href="/icons.svg#social-icon"></use>
+          </svg>
+          <h2>Connect with us</h2>
+          <p>Join the Vite community</p>
+          <ul>
+            <li>
+              <a href="https://github.com/vitejs/vite" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#github-icon"></use>
+                </svg>
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href="https://chat.vite.dev/" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#discord-icon"></use>
+                </svg>
+                Discord
+              </a>
+            </li>
+            <li>
+              <a href="https://x.com/vite_js" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#x-icon"></use>
+                </svg>
+                X.com
+              </a>
+            </li>
+            <li>
+              <a href="https://bsky.app/profile/vite.dev" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#bluesky-icon"></use>
+                </svg>
+                Bluesky
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div className="ticks"></div>
+      <section id="spacer"></section>
+    </>
   );
 }
+
+export default App;

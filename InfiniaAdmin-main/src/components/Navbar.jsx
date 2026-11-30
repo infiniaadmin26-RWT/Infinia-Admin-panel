@@ -9,6 +9,7 @@ import {
 import InfiniaLogo from "./assets/InfiniaLogo.png";
 
 export default function Navbar({ onLogout, darkMode, setDarkMode }) {
+
   return (
     <nav
       className={`fixed top-0 left-0 w-full h-[90px] z-50
@@ -20,8 +21,10 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
           : "bg-white border-b border-indigo-100 text-gray-800"
       }`}
     >
+
       {/* LEFT SIDE - LOGO */}
       <div className="flex items-center gap-3">
+
         <div className="bg-white rounded-xl p-2 shadow-sm">
           <img
             src={InfiniaLogo}
@@ -31,20 +34,23 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
         </div>
 
         <div className="hidden sm:block ">
-          <h2 className="text-lg font-bold tracking-wide">Infinia</h2>
+          <h2 className="text-lg font-bold tracking-wide">
+            Infinia
+          </h2>
 
-          <p
-            className={`text-xs ${
-              darkMode ? "text-gray-400" : "text-gray-500"
-            }`}
-          >
+          <p className={`text-xs ${
+            darkMode ? "text-gray-400" : "text-gray-500"
+          }`}>
             Admin Dashboard
           </p>
         </div>
+
       </div>
+
 
       {/* RIGHT SIDE - ACTIONS */}
       <div className="flex items-center gap-3 md:gap-5">
+
         {/* THEME TOGGLE */}
         <button
           onClick={() => setDarkMode(!darkMode)}
@@ -58,6 +64,7 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
               : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-100"
           }`}
         >
+
           {darkMode ? (
             <>
               <RiSunLine className="text-xl" />
@@ -69,14 +76,15 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
               <span>Dark</span>
             </>
           )}
+
         </button>
 
+
         {/* DIVIDER */}
-        <div
-          className={`hidden sm:block h-8 w-px ${
-            darkMode ? "bg-slate-700" : "bg-gray-200"
-          }`}
-        ></div>
+        <div className={`hidden sm:block h-8 w-px ${
+          darkMode ? "bg-slate-700" : "bg-gray-200"
+        }`}></div>
+
 
         {/* LOGOUT BUTTON */}
         <button
@@ -91,11 +99,17 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
               : "bg-red-50 text-red-500 hover:bg-red-500 hover:text-white"
           }`}
         >
+
           <RiLogoutCircleRLine className="text-2xl" />
 
-          <span className="hidden sm:block text-sm font-semibold">Logout</span>
+          <span className="hidden sm:block text-sm font-semibold">
+            Logout
+          </span>
+
         </button>
+
       </div>
+
     </nav>
   );
 }

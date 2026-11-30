@@ -1,137 +1,297 @@
+import { useState, useEffect } from "react";
+import { AiOutlineMail } from "react-icons/ai";
+import { TbLock } from "react-icons/tb";
+import { IoLogInOutline } from "react-icons/io5";
+import { MdVerifiedUser } from "react-icons/md";
+import { FiSun, FiMoon } from "react-icons/fi";
 
-import React, { useState, useEffect, useRef } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import axios from "axios";
-import toast from "react-hot-toast";
+function LoginPage() {
+  const [credentials, setCredentials] = useState({
+    email: "",
+    password: "",
+  });
 
-import Body from "./components/Body";
-import Login from "./components/Login";
-import { API_BASE } from "./config";
-
-export default function App() {
-  const [darkMode, setDarkMode] = useState(
-    () => localStorage.getItem("theme") === "dark"
-  );
-
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const tokenRef = useRef(sessionStorage.getItem("token"));
-  const baseUrl = API_BASE;
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem("theme") === "dark";
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
     localStorage.setItem("theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
-  useEffect(() => {
-    const token = tokenRef.current;
-    const authenticated = localStorage.getItem("isAuthenticated");
-
-    if (token && authenticated) {
-      axios
-        .post(`${baseUrl}/login/verifyToken`, { token })
-        .then((res) => {
-          if (res.data.valid) {
-            setIsAuthenticated(true);
-          } else {
-            sessionStorage.removeItem("token");
-            localStorage.removeItem("isAuthenticated");
-            tokenRef.current = null;
-          }
-        })
-        .catch(() => {
-          sessionStorage.removeItem("token");
-          localStorage.removeItem("isAuthenticated");
-          tokenRef.current = null;
-        })
-        .finally(() => setIsLoading(false));
-    } else {
-      setIsLoading(false);
-    }
-  }, [baseUrl]);
-
-  const handleLogout = () => {
-    sessionStorage.removeItem("token");
-    localStorage.removeItem("isAuthenticated");
-    tokenRef.current = null;
-    setIsAuthenticated(false);
+  const handleChange = (e) => {
+    setCredentials({
+      ...credentials,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#080f20]">
-        <div className="h-12 w-12 rounded-full border-4 border-slate-600 border-t-orange-500 animate-spin" />
-      </div>
-    );
-  }
+  const handleVerify = (e) => {
+    e.preventDefault();
+    console.log(credentials);
+  };
 
   return (
-    <Routes>
-      <Route
-        path="/*"
-        element={
-          isAuthenticated ? (
-            <Body
-              onLogout={handleLogout}
-              darkMode={darkMode}
-              setDarkMode={setDarkMode}
-            />
-          ) : (
-            <LoginPage
-              onLogin={() => setIsAuthenticated(true)}
-              darkMode={darkMode}
-              setDarkMode={setDarkMode}
-            />
-          )
-        }
-      />
-    </Routes>
-  );
-}
-
-function LoginPage({ onLogin, darkMode, setDarkMode }) {
-  const navigate = useNavigate();
-
-  return (
-    <div className="relative min-h-dvh bg-[#f4f6fb] dark:bg-[#080f20]">
+    <div className="relative min-h-screen w-full bg-[#fffdfb] dark:bg-[#080f20] transition-colors duration-300">
+      {/* Theme Toggle */}
       <button
-        onClick={() => setDarkMode((prev) => !prev)}
-        className="absolute top-5 right-5 z-20 rounded-full p-3 bg-white border border-slate-200 shadow-md dark:bg-slate-800 dark:text-yellow-400"
+        onClick={() => setDarkMode(!darkMode)}
+        className="fixed top-[18px] right-[18px] z-50 rounded-full p-3
+        bg-gray-200 text-gray-800 hover:bg-gray-300
+        dark:bg-slate-800 dark:text-yellow-400 dark:hover:bg-slate-700
+        transition-all duration-300"
         aria-label="Toggle theme"
       >
-        {darkMode ? "☀️" : "🌙"}
+        {darkMode ? <FiSun size={22} /> : <FiMoon size={22} />}
       </button>
 
-      <div className="mx-auto grid min-h-dvh max-w-[1350px] grid-cols-1 items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-12 lg:py-6">
-        <section className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">
+      {/* Main Layout */}
+      <div
+        className="mx-auto grid min-h-screen max-w-[1232px]
+grid-cols-1 items-center gap-8 px-6 py-4
+lg:h-screen lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_440px]
+lg:gap-10 lg:px-0 lg:py-0 lg:overflow-hidden"
+      >
+        {/* LEFT SECTION */}
+        <div
+          className="flex w-full flex-col justify-center
+        items-start lg:pr-4"
+        >
+          {/* Main Logo */}
+          <img
+            src="/InfiniaLogo.png"
+            alt="INFINIA Logo"
+            className="ml-0 mb-5 mt-4 w-[250px] h-auto
+            object-contain sm:ml-[65px] sm:w-[290px] lg:mt-0"
+          />
+
+          {/* Orange and Blue Divider */}
+          <div
+            className="ml-0 flex h-[5px] w-[250px]
+          overflow-hidden sm:ml-[65px] sm:w-[293px]"
+          >
+            <div className="w-1/4 bg-orange-500"></div>
+            <div className="flex-1 bg-[#263967]"></div>
+          </div>
+
+          {/* Welcome Heading */}
+          <h1
+            className="mt-7 text-[38px] leading-[1.08]
+          font-bold text-gray-900 dark:text-white
+          sm:text-[44px] lg:text-[48px]"
+          >
             Welcome to <span className="text-orange-500">Infinia</span>
             <br />
             Industries
           </h1>
 
-          <p className="mt-5 max-w-md text-base sm:text-lg text-slate-600 dark:text-slate-400">
-            Access your admin portal to manage, monitor and control your
-            platform with ease and security.
+          {/* Description */}
+          <p
+            className="mt-6 text-[18px] leading-[1.4]
+          font-semibold text-gray-800 dark:text-white
+          sm:text-[20px]"
+          >
+            Access your admin portal to manage
+            <br />
+            and monitor your platform.
           </p>
+        </div>
 
-          <div className="mt-7 flex flex-wrap justify-center gap-6 lg:justify-start text-sm text-slate-600 dark:text-slate-400">
-            <span>🛡️ Secure Login</span>
-            <span>🟢 Admin Access</span>
+        {/* RIGHT SECTION - LOGIN CARD */}
+        <div
+          className="w-full max-w-[440px] justify-self-center
+        rounded-[23px] border border-slate-200
+        bg-white px-7 py-8
+        shadow-[0_12px_35px_rgba(15,35,85,0.13)]
+        dark:border-slate-700 dark:bg-[#111827]
+        dark:shadow-[0_15px_45px_rgba(0,0,0,0.4)]
+        transition-colors duration-300
+        lg:min-h-[664px] lg:px-[34px] lg:py-[26px]"
+        >
+          {/* Login Logo and Heading */}
+          <div className="mx-auto w-full max-w-sm">
+            <img
+              src="/InfiniaLogo.png"
+              alt="Infinia Logo"
+              className="mx-auto h-[105px] w-auto object-contain"
+            />
+
+            <h2
+              className="mt-4 text-center text-[25px]
+            font-bold text-gray-900 dark:text-white"
+            >
+              Sign in to your account
+            </h2>
           </div>
 
-          <p className="mt-8 text-xs text-slate-400">
-            © {new Date().getFullYear()} Infinia Industries. All rights reserved.
-          </p>
-        </section>
+          {/* Login Form */}
+          <div className="mx-auto mt-11 w-full max-w-sm">
+            <form onSubmit={handleVerify} className="space-y-7">
+              {/* Email */}
+              <div>
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium
+                  text-gray-900 dark:text-slate-200"
+                >
+                  Email Address
+                </label>
 
-        <section className="flex justify-center lg:justify-end">
-          <div className="w-full max-w-[470px] rounded-3xl border border-slate-200 bg-white px-6 py-7 shadow-xl dark:border-slate-700 dark:bg-[#111b2e] sm:px-8 sm:py-8">
-            <Login onLogin={onLogin} />
+                <div className="relative mt-2">
+                  <AiOutlineMail
+                    className="absolute left-3 top-1/2
+                    -translate-y-1/2 text-gray-500
+                    dark:text-slate-400 text-lg"
+                  />
+
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="Email Address"
+                    value={credentials.email}
+                    onChange={handleChange}
+                    required
+                    className="block h-[47px] w-full rounded-lg
+                    border border-gray-300 bg-[#e8f0fe]
+                    py-2.5 pl-10 pr-3 text-gray-900
+                    placeholder:text-gray-400 outline-none
+                    focus:border-indigo-600
+                    dark:border-slate-600 dark:bg-[#0b1428]
+                    dark:text-white dark:placeholder:text-slate-500
+                    dark:focus:border-blue-500 transition"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium
+                    text-gray-900 dark:text-slate-200"
+                  >
+                    Password
+                  </label>
+
+                  <a
+                    href="#"
+                    className="text-sm font-semibold
+                    text-indigo-600 hover:text-indigo-500
+                    dark:text-orange-400 dark:hover:text-orange-300"
+                  >
+                    Forgot password?
+                  </a>
+                </div>
+
+                <div className="relative mt-2">
+                  <TbLock
+                    className="absolute left-3 top-1/2
+                    -translate-y-1/2 text-gray-500
+                    dark:text-slate-400 text-lg"
+                  />
+
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Password"
+                    value={credentials.password}
+                    onChange={handleChange}
+                    required
+                    className="block h-[47px] w-full rounded-lg
+                    border border-gray-300 bg-[#e8f0fe]
+                    py-2.5 pl-10 pr-3 text-gray-900
+                    placeholder:text-gray-400 outline-none
+                    focus:border-indigo-600
+                    dark:border-slate-600 dark:bg-[#0b1428]
+                    dark:text-white dark:placeholder:text-slate-500
+                    dark:focus:border-blue-500 transition"
+                  />
+                </div>
+              </div>
+
+              {/* Sign In Button */}
+              <button
+                type="submit"
+                className="relative h-[48px] w-full
+                overflow-hidden rounded-xl
+                bg-gradient-to-r from-[#071943]
+                via-[#102c70] to-[#071943]
+                text-sm font-semibold text-white
+                shadow-lg hover:shadow-xl
+                hover:brightness-110 active:scale-[0.98]
+                transition-all"
+              >
+                <span
+                  className="relative z-10 flex
+                items-center justify-center gap-2"
+                >
+                  <IoLogInOutline className="text-lg" />
+                  Sign in
+                </span>
+
+                <span
+                  className="absolute -right-3 -top-5
+                h-20 w-12 rotate-45 bg-orange-400/90"
+                ></span>
+
+                <span
+                  className="absolute -right-1 -top-5
+                h-20 w-5 rotate-45 bg-blue-500/70"
+                ></span>
+              </button>
+            </form>
+
+            {/* Secure Access */}
+            <div className="mt-5 flex flex-col items-center">
+              <div className="flex w-full items-center gap-2">
+                <div
+                  className="h-px flex-1 bg-slate-200
+                dark:bg-slate-700"
+                ></div>
+
+                <MdVerifiedUser
+                  className="text-sm text-[#10275e]
+                  dark:text-blue-400"
+                />
+
+                <div
+                  className="h-px flex-1 bg-slate-200
+                dark:bg-slate-700"
+                ></div>
+              </div>
+
+              <p
+                className="mt-1 text-[11px] font-medium
+              text-slate-500 dark:text-slate-400"
+              >
+                Secure access
+              </p>
+            </div>
+
+            {/* Free Trial */}
+            <p
+              className="mt-11 text-center text-sm
+            text-gray-500 dark:text-slate-400"
+            >
+              Not a member?{" "}
+              <a
+                href="#"
+                className="font-semibold text-indigo-600
+                hover:text-indigo-500
+                dark:text-orange-400 dark:hover:text-orange-300"
+              >
+                Start a 14 day free trial
+              </a>
+            </p>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );
 }
+
+export default LoginPage;

@@ -77,7 +77,6 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
             </>
           )}
 
-        </button>
 
 
         {/* DIVIDER */}

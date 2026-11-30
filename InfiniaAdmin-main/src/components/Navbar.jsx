@@ -6,7 +6,7 @@ import {
   RiDashboardLine,
 } from "react-icons/ri";
 
-import InfiniaLogo from "./assets/InfiniaLogo.png";
+import InfiniaLogo from "../assets/InfiniaLogo.png";
 
 export default function Navbar({ onLogout, darkMode, setDarkMode }) {
 

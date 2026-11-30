@@ -1,37 +1,75 @@
-
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "axios";
 
 import AboutMiddle from "./AboutMiddle";
 import AboutLast from "./AboutLast";
-import { API_BASE } from "../../config";
 
-export default function About() {
+export default function About({ darkMode }) {
+
   const [about, setAbout] = useState({
+    name: "",
+    city: "",
+    image: "",
     title: "",
     infinia: "",
-    image: "",
     description: "",
   });
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
-  const baseUrl = API_BASE;
+  const baseUrl = "https://infiniaback.onrender.com";
 
-  // Handle About Head text changes
-  const handleAboutChange = (e) => {
-    const { name, value } = e.target;
 
-    setAbout((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  // FETCH ABOUT DATA
+
+  const fetchAbout = async () => {
+
+    try {
+
+      const response = await axios.get(baseUrl + "/abouthead");
+
+      const aboutData = response.data.data?.[0];
+
+      if (aboutData) {
+        setAbout(aboutData);
+      }
+
+    } catch (error) {
+
+      console.error("Error fetching About:", error);
+
+      toast.error("Unable to fetch About section!");
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
   };
 
-  // Upload image to Cloudinary
+
+  // HANDLE INPUT CHANGE
+
+  const handleAboutChange = (e) => {
+
+    const { name, value } = e.target;
+
+    setAbout((prevAbout) => ({
+      ...prevAbout,
+      [name]: value,
+    }));
+
+  };
+
+
+  // CLOUDINARY IMAGE UPLOAD
+
   const uploadToCloudinary = async (file) => {
+
     const formData = new FormData();
 
     formData.append("file", file);
@@ -39,242 +77,462 @@ export default function About() {
     formData.append("cloud_name", "dnevtbn0x");
 
     try {
+
       const response = await axios.post(
         "https://api.cloudinary.com/v1_1/dnevtbn0x/image/upload",
         formData
       );
 
       return response.data.secure_url;
+
     } catch (error) {
-      console.error("Cloudinary upload error:", error);
-      toast.error("Error uploading image");
+
+      console.error("Cloudinary Upload Error:", error);
+
+      toast.error("Image upload failed!");
+
       return null;
+
     }
+
   };
 
-  // Handle About Head image upload
+
+  // HANDLE IMAGE CHANGE
+
   const handleFileChange = async (e) => {
-    const file = e.target.files?.[0];
+
+    const file = e.target.files[0];
 
     if (!file) return;
 
-    const url = await uploadToCloudinary(file);
+    if (!file.type.startsWith("image/")) {
 
-    if (url) {
-      setAbout((prev) => ({
-        ...prev,
-        image: url,
-      }));
+      toast.error("Please select a valid image!");
 
-      toast.success("Image uploaded successfully");
-    }
-  };
+      e.target.value = "";
 
-  // Fetch About Head data
-  const fetchAbout = async () => {
-    setLoading(true);
-
-    try {
-      const response = await axios.get(`${baseUrl}/abouthead`);
-
-      const data = response.data.data;
-      const aboutData = Array.isArray(data) ? data[0] : data;
-
-      if (aboutData) {
-        setAbout({
-          title: "",
-          infinia: "",
-          image: "",
-          description: "",
-          ...aboutData,
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching About Head:", error);
-      toast.error("Unable to load About Head");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchAbout();
-  }, []);
-
-  // Update About Head
-  const handleUpdate = async () => {
-    if (!about?._id) {
-      toast.error("About Head record not found");
       return;
+
     }
 
-    setSaving(true);
+    setUploading(true);
 
     try {
-      await axios.patch(
+
+      const url = await uploadToCloudinary(file);
+
+      if (url) {
+
+        setAbout((prevAbout) => ({
+          ...prevAbout,
+          image: url,
+        }));
+
+        toast.success("Image uploaded successfully!");
+
+      }
+
+    } finally {
+
+      setUploading(false);
+
+      e.target.value = "";
+
+    }
+
+  };
+
+
+  // UPDATE ABOUT DATA
+
+  const handleUpdate = async () => {
+
+    if (!about._id) {
+
+      toast.error("About data not found!");
+
+      return;
+
+    }
+
+    try {
+
+      setSaving(true);
+
+      const response = await axios.patch(
         `${baseUrl}/abouthead/update/${about._id}`,
         about
       );
 
-      toast.success("About Head updated successfully");
+      if (response.status === 200) {
+
+        toast.success("About section updated successfully!");
+
+      } else {
+
+        toast.error("Failed to update About section!");
+
+      }
+
     } catch (error) {
-      console.error("Error updating About Head:", error);
-      toast.error("Something went wrong");
+
+      toast.error("Something went wrong!");
+
+      console.error("About Update Error:", error);
+
     } finally {
+
       setSaving(false);
+
     }
+
   };
 
-  return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-      {/* PAGE HEADER */}
-      <div className="border-b border-indigo-100 pb-6">
-        <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600 mb-2">
-          Website Content Management
-        </p>
+  // FETCH DATA ON PAGE LOAD
 
-        <h1 className="text-3xl font-bold text-slate-800">
-          About Management
-        </h1>
+  useEffect(() => {
 
-        <p className="text-gray-500 mt-2">
-          Manage and update all sections of your Infinia About page
-          from one place.
-        </p>
-      </div>
+    fetchAbout();
+
+  }, []);
 
 
-      {/* ABOUT HEAD SECTION */}
-      <section className="bg-white rounded-2xl shadow-sm border border-indigo-100 overflow-hidden">
+  // THEME STYLES
 
-        <div className="bg-slate-950 px-6 py-5">
-          <p className="text-indigo-300 text-xs font-semibold tracking-widest uppercase">
-            Section 01
+  const pageStyle = darkMode
+    ? "bg-slate-950 text-white"
+    : "bg-slate-50 text-slate-900";
+
+  const cardStyle = darkMode
+    ? "bg-slate-900 border-slate-800"
+    : "bg-white border-slate-200";
+
+  const mutedStyle = darkMode
+    ? "text-slate-400"
+    : "text-slate-500";
+
+
+  // INPUT STYLE
+
+  const inputStyle = `
+    w-full min-w-0 px-4 py-3 rounded-xl border
+    text-sm outline-none transition-all duration-300
+    focus:ring-2 focus:ring-indigo-500/30
+    focus:border-indigo-500
+    ${
+      darkMode
+        ? "bg-slate-800 border-slate-700 text-white placeholder-slate-500"
+        : "bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400"
+    }
+  `;
+
+
+  // BUTTON STYLE
+
+  const buttonStyle = `
+    flex items-center justify-center gap-2
+    px-5 py-3 rounded-xl text-sm font-semibold text-white
+    bg-gradient-to-r from-blue-600 to-violet-600
+    hover:from-blue-700 hover:to-violet-700
+    shadow-lg shadow-indigo-500/20
+    transition-all duration-300
+    hover:-translate-y-0.5
+    active:scale-95
+    cursor-pointer
+    disabled:opacity-50 disabled:cursor-not-allowed
+  `;
+
+
+  // LOADING SCREEN
+
+  if (loading) {
+
+    return (
+
+      <div className={`min-h-screen flex items-center justify-center ${pageStyle}`}>
+
+        <div className="text-center">
+
+          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+
+          <p className={mutedStyle}>
+            Loading About Section...
           </p>
 
-          <h2 className="text-xl font-bold text-white mt-1">
-            About Head Section
-          </h2>
-
-          <p className="text-slate-400 text-sm mt-1">
-            Manage the main introduction of your About page.
-          </p>
         </div>
 
-        <div className="p-6">
+      </div>
 
-          {loading ? (
-            <p className="text-center text-gray-500 py-8">
-              Loading About Head...
+    );
+
+  }
+
+
+  return (
+
+    <div className={`min-h-screen w-full p-4 md:p-6 lg:p-8 transition-colors duration-300 ${pageStyle}`}>
+
+      {/* ABOUT HEAD SECTION */}
+
+      <section className={`${cardStyle} border rounded-2xl shadow-sm overflow-hidden mb-7`}>
+
+        {/* SECTION HEADER */}
+
+        <div className="px-5 md:px-7 py-5 border-b border-inherit flex items-center gap-3">
+
+          <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-2xl">
+            🏢
+          </div>
+
+          <div>
+
+            <h2 className="text-lg md:text-xl font-bold">
+              About Head Section
+            </h2>
+
+            <p className={`text-xs mt-1 ${mutedStyle}`}>
+              Manage company title, heading, image and description.
             </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          </div>
+
+        </div>
+
+
+        {/* FORM CONTENT */}
+
+        <div className="p-5 md:p-7">
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+
+
+            {/* LEFT SIDE - FORM */}
+
+            <div className="space-y-5">
+
+
+              {/* TITLE */}
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Title
+
+                <label className="block text-sm font-semibold mb-2">
+                  📌 Section Title
                 </label>
 
                 <input
                   type="text"
                   name="title"
+                  placeholder="Enter section title"
+                  className={inputStyle}
                   value={about.title || ""}
                   onChange={handleAboutChange}
-                  placeholder="Enter title"
-                  className="w-full p-3 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
                 />
+
               </div>
 
+
+              {/* HEADING */}
+
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Heading
+
+                <label className="block text-sm font-semibold mb-2">
+                  ✍️ Company Heading
                 </label>
 
                 <input
                   type="text"
                   name="infinia"
+                  placeholder="Enter company heading"
+                  className={inputStyle}
                   value={about.infinia || ""}
                   onChange={handleAboutChange}
-                  placeholder="Enter heading"
-                  className="w-full p-3 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  About Image
-                </label>
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="w-full p-3 border border-gray-300 rounded-xl text-sm"
                 />
 
-                {about.image && (
-                  <div className="mt-3 flex items-center gap-3">
-                    <img
-                      src={about.image}
-                      alt="About Head"
-                      className="w-20 h-20 object-cover rounded-xl border"
-                    />
-
-                    <a
-                      href={about.image}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-indigo-600 text-sm font-semibold hover:underline"
-                    >
-                      View Image
-                    </a>
-                  </div>
-                )}
               </div>
 
+
+              {/* DESCRIPTION */}
+
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Description
+
+                <label className="block text-sm font-semibold mb-2">
+                  📄 Company Description
                 </label>
 
                 <textarea
                   name="description"
+                  rows="7"
+                  placeholder="Enter company description..."
+                  className={`${inputStyle} resize-y`}
                   value={about.description || ""}
                   onChange={handleAboutChange}
-                  placeholder="Enter About description"
-                  rows={5}
-                  className="w-full p-3 border border-gray-300 rounded-xl outline-none resize-y focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
                 />
+
+                <p className={`text-xs text-right mt-1 ${mutedStyle}`}>
+                  {about.description?.length || 0} characters
+                </p>
+
               </div>
 
-            </div>
-          )}
 
-          <div className="flex justify-end mt-6 border-t border-gray-100 pt-5">
+            </div>
+
+
+            {/* RIGHT SIDE - IMAGE */}
+
+            <div>
+
+              <label className="block text-sm font-semibold mb-3">
+                🖼️ About Section Image
+              </label>
+
+
+              {/* IMAGE PREVIEW */}
+
+              <div className={`w-full h-64 md:h-72 rounded-2xl border overflow-hidden flex items-center justify-center ${
+                darkMode
+                  ? "bg-slate-800 border-slate-700"
+                  : "bg-slate-100 border-slate-200"
+              }`}>
+
+                {about.image ? (
+
+                  <img
+                    src={about.image}
+                    alt="About Company"
+                    className="w-full h-full object-cover"
+                  />
+
+                ) : (
+
+                  <div className="text-center">
+
+                    <div className="text-5xl mb-3">
+                      🖼️
+                    </div>
+
+                    <p className={`text-sm ${mutedStyle}`}>
+                      No image available
+                    </p>
+
+                  </div>
+
+                )}
+
+              </div>
+
+
+              {/* VIEW IMAGE */}
+
+              {about.image && (
+
+                <a
+                  href={about.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-sm text-indigo-500 hover:text-violet-500 cursor-pointer mt-3"
+                >
+                  View Full Image ↗
+                </a>
+
+              )}
+
+
+              {/* UPLOAD IMAGE */}
+
+              <label className={`flex items-center justify-center gap-2 p-4 rounded-xl text-sm font-semibold border cursor-pointer transition-all duration-300 mt-4 ${
+                darkMode
+                  ? "bg-slate-800 border-slate-700 hover:bg-slate-700"
+                  : "bg-slate-50 border-slate-200 hover:bg-indigo-50"
+              }`}>
+
+                {uploading
+                  ? "Uploading Image..."
+                  : "📤 Choose New Image"}
+
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={handleFileChange}
+                />
+
+              </label>
+
+
+              <p className={`text-xs mt-3 ${mutedStyle}`}>
+                Upload a new company image using Cloudinary.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          {/* UPDATE BUTTON */}
+
+          <div className="mt-8 pt-6 border-t border-inherit">
 
             <button
               type="button"
+              className={`${buttonStyle} w-full md:w-auto md:min-w-52`}
               onClick={handleUpdate}
-              disabled={saving || loading}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition-all disabled:opacity-50"
+              disabled={saving || uploading}
             >
-              {saving ? "Updating..." : "Update About Head"}
+
+              {saving ? (
+
+                <>
+                  <span className="animate-spin">◌</span>
+                  Updating...
+                </>
+
+              ) : (
+
+                <>
+                  ↻ Update About Section
+                </>
+
+              )}
+
             </button>
 
           </div>
 
         </div>
+
       </section>
 
 
-      {/* ABOUT EXPERTISE SECTION */}
-      <AboutMiddle />
+      {/* ABOUT MIDDLE SECTION */}
+
+      <div className="mb-7">
+
+        <AboutMiddle darkMode={darkMode} />
+
+      </div>
 
 
       {/* ABOUT LAST SECTION */}
-      <AboutLast />
+
+      <div>
+
+        <AboutLast darkMode={darkMode} />
+
+      </div>
+
+
+      {/* FOOTER */}
+
+      <div className={`mt-8 text-center text-xs ${mutedStyle}`}>
+        © {new Date().getFullYear()} Infinia Admin Panel. All rights reserved.
+      </div>
 
     </div>
+
   );
+
 }

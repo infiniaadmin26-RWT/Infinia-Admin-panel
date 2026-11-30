@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { API_BASE } from "../../config";
 
 export default function Carousal() {
   const [images, setImages] = useState([]);
@@ -9,8 +8,8 @@ export default function Carousal() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [addImage, setAddImage] = useState(false);
 
-  const baseUrl = API_BASE;
-  // const baseUrl = API_BASE;
+  const baseUrl = "https://infiniaback.onrender.com";
+  // const baseUrl = "http://localhost:8080";
 
   useEffect(() => {
     fetchImages();
@@ -68,7 +67,7 @@ export default function Carousal() {
       const imageUrl = await uploadToCloudinary(newFile);
       if (imageUrl) {
         try {
-          await axios.patch(`${baseUrl}/carousal/update/${id}`, { imgSrc: imageUrl });
+          await axios.patch(`${baseUrl}/carousal/update/${id}`, { imageUrl });
           toast.success("Image updated successfully");
           fetchImages(); // Refresh images after update
         } catch (error) {

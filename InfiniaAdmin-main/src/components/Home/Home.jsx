@@ -1,18 +1,22 @@
-import React from 'react'
-import Hero from './Hero'
-import Offering from './Offering'
-import Testimonal from './Testimonal'
-import Carousal from './Carousal'
+import React from "react";
 
-const Home = () => {
+import Hero from "./Hero";
+import Offering from "./Offering";
+import Testimonal from "./Testimonal";
+
+const Home = ({ darkMode }) => {
+
   return (
-    <div className=''>
-     <Hero />
-      <Offering />
-      <Testimonal />
-      <Carousal />   
-    </div>
-  )
-}
+    <div>
 
-export default Home
+      <Hero darkMode={darkMode} />
+
+      <Offering darkMode={darkMode} />
+
+      <Testimonal darkMode={darkMode}/>
+
+    </div>
+  );
+};
+
+export default Home;

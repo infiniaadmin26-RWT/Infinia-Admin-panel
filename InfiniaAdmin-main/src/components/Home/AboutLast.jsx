@@ -1,31 +1,46 @@
-
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { API_BASE } from "../../config";
 
-export default function AboutLast() {
+export default function AboutLast({ darkMode }) {
   const [about, setAbout] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [savingIndex, setSavingIndex] = useState(null);
+  const [uploadingIndex, setUploadingIndex] = useState(null);
 
-  const [loading, setLoading] = useState(false);
-  const [savingId, setSavingId] = useState(null);
+  const baseUrl = "https://infiniaback.onrender.com";
 
-  const baseUrl = API_BASE;
+  const pageStyle = darkMode
+    ? "bg-slate-950 text-white"
+    : "bg-slate-50 text-slate-900";
 
-  // Handle text changes for individual records
+  const cardStyle = darkMode
+    ? "bg-slate-900 border-slate-800"
+    : "bg-white border-slate-200";
+
+  const mutedStyle = darkMode
+    ? "text-slate-400"
+    : "text-slate-500";
+
+  const inputStyle = `w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all duration-300 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 ${
+    darkMode
+      ? "bg-slate-800 border-slate-700 text-white placeholder-slate-500"
+      : "bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400"
+  }`;
+
+  const buttonStyle =
+    "px-6 py-2.5 rounded-xl text-white font-semibold text-sm bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 shadow-lg shadow-indigo-500/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+
   const handleAboutChange = (e, index) => {
     const { name, value } = e.target;
 
     setAbout((prev) =>
       prev.map((item, i) =>
-        i === index
-          ? { ...item, [name]: value }
-          : item
+        i === index ? { ...item, [name]: value } : item
       )
     );
   };
 
-  // Upload image to Cloudinary
   const uploadToCloudinary = async (file) => {
     const formData = new FormData();
 
@@ -47,49 +62,54 @@ export default function AboutLast() {
     }
   };
 
-  // Handle image upload for an individual record
   const handleFileChange = async (e, index) => {
-    const file = e.target.files?.[0];
+    const file = e.target.files[0];
 
     if (!file) return;
 
-    const url = await uploadToCloudinary(file);
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image");
+      e.target.value = "";
+      return;
+    }
 
-    if (url) {
-      setAbout((prev) =>
-        prev.map((item, i) =>
-          i === index
-            ? { ...item, image: url }
-            : item
-        )
-      );
+    setUploadingIndex(index);
 
-      toast.success("Image uploaded successfully");
+    try {
+      const url = await uploadToCloudinary(file);
+
+      if (url) {
+        setAbout((prev) =>
+          prev.map((item, i) =>
+            i === index ? { ...item, image: url } : item
+          )
+        );
+
+        toast.success("Image uploaded successfully");
+      }
+    } finally {
+      setUploadingIndex(null);
+      e.target.value = "";
     }
   };
 
-  // Fetch all About Last records
   const fetchAbout = async () => {
-    setLoading(true);
-
     try {
-      const response = await axios.get(
-        `${baseUrl}/aboutlast`
-      );
+      setLoading(true);
 
+      const response = await axios.get(`${baseUrl}/aboutlast`);
       const data = response.data.data;
 
-      if (Array.isArray(data)) {
-        setAbout(data);
-      } else if (data) {
-        setAbout([data]);
-      } else {
-        setAbout([]);
-      }
-
+      setAbout(
+        Array.isArray(data)
+          ? data
+          : data
+          ? [data]
+          : []
+      );
     } catch (error) {
       console.error("Error fetching About Last:", error);
-      toast.error("Unable to load About Last");
+      toast.error("Failed to load About Last section");
     } finally {
       setLoading(false);
     }
@@ -99,198 +119,188 @@ export default function AboutLast() {
     fetchAbout();
   }, []);
 
-  // Update one individual record
   const handleUpdate = async (index) => {
     const aboutItem = about[index];
 
-    if (!aboutItem?._id) {
-      toast.error("About Last record not found");
+    if (!aboutItem || !aboutItem._id) {
+      toast.error("About data not found");
       return;
     }
 
-    setSavingId(aboutItem._id);
-
     try {
+      setSavingIndex(index);
+
       await axios.patch(
         `${baseUrl}/aboutlast/update/${aboutItem._id}`,
         aboutItem
       );
 
-      toast.success("About Last updated successfully");
-
+      toast.success("About Last section updated successfully");
     } catch (error) {
       console.error("Error updating About Last:", error);
-      toast.error("Something went wrong");
+      toast.error("Something went wrong while updating");
     } finally {
-      setSavingId(null);
+      setSavingIndex(null);
     }
   };
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-indigo-100 overflow-hidden">
-
-      {/* SECTION HEADER */}
-      <div className="bg-slate-950 px-6 py-5">
-
-        <p className="text-indigo-300 text-xs font-semibold tracking-widest uppercase">
-          Section 03
-        </p>
-
-        <h2 className="text-xl font-bold text-white mt-1">
+    <div className={`w-full min-w-0 p-4 sm:p-6 rounded-2xl ${pageStyle}`}>
+      {/* Heading */}
+      <div className="mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-wide">
           About Last Section
         </h2>
 
-        <p className="text-slate-400 text-sm mt-1">
-          Manage the remaining content of your About page.
+        <p className={`text-sm mt-1 ${mutedStyle}`}>
+          Manage the title, image and description of the final About section.
         </p>
-
       </div>
 
-
-      {/* RECORDS */}
-      <div className="p-6 space-y-6">
-
-        {loading ? (
-          <p className="text-center text-gray-500 py-8">
-            Loading About Last...
-          </p>
-        ) : about.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">
-            No About Last records found.
-          </p>
-        ) : (
-
-          about.map((item, index) => (
-
+      {loading ? (
+        <div className={`p-10 text-center rounded-2xl border ${cardStyle}`}>
+          <div className="w-9 h-9 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <p className={mutedStyle}>Loading About Last section...</p>
+        </div>
+      ) : about.length === 0 ? (
+        <div className={`p-8 text-center rounded-2xl border ${cardStyle}`}>
+          <p className={mutedStyle}>No About Last data found.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6">
+          {about.map((item, index) => (
             <div
               key={item._id || index}
-              className="border border-gray-200 rounded-xl p-5 bg-gray-50"
+              className={`rounded-2xl border p-4 sm:p-6 shadow-sm transition-all duration-300 hover:shadow-xl ${cardStyle}`}
             >
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                <div>
+                  <h3 className="text-lg font-semibold">
+                    About Content {index + 1}
+                  </h3>
+                  <p className={`text-xs mt-1 ${mutedStyle}`}>
+                    Edit your About section details below.
+                  </p>
+                </div>
 
-              {/* RECORD HEADING */}
-              <div className="flex items-center justify-between mb-5">
-
-                <h3 className="text-lg font-bold text-slate-800">
-                  About Last #{index + 1}
-                </h3>
-
-                <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-                  Record {index + 1}
+                <span className="w-fit px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-500">
+                  Content
                 </span>
-
               </div>
 
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                {/* TITLE */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Title */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Title
+                  <label className={`block text-sm font-semibold mb-2 ${mutedStyle}`}>
+                    Section Title
                   </label>
 
                   <input
-                    type="text"
+                    className={inputStyle}
                     name="title"
+                    type="text"
+                    placeholder="Enter section title"
                     value={item.title || ""}
-                    onChange={(e) =>
-                      handleAboutChange(e, index)
-                    }
-                    placeholder="Enter title"
-                    className="w-full p-3 border border-gray-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
+                    onChange={(e) => handleAboutChange(e, index)}
                   />
                 </div>
 
-
-                {/* IMAGE */}
+                {/* Image Upload */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Image
+                  <label className={`block text-sm font-semibold mb-2 ${mutedStyle}`}>
+                    Section Image
                   </label>
 
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) =>
-                      handleFileChange(e, index)
-                    }
-                    className="w-full p-3 border border-gray-300 rounded-xl text-sm"
-                  />
+                  <label className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-indigo-400/50 bg-indigo-500/5 hover:bg-indigo-500/10 transition cursor-pointer">
+                    <span className="text-sm font-medium text-indigo-500">
+                      {uploadingIndex === index
+                        ? "Uploading image..."
+                        : "Choose Image"}
+                    </span>
 
-                  {item.image && (
-                    <div className="mt-3 flex items-center gap-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploadingIndex === index}
+                      onChange={(e) => handleFileChange(e, index)}
+                    />
+                  </label>
 
+                  {uploadingIndex === index && (
+                    <p className="text-xs text-indigo-500 mt-2">
+                      Please wait while your image uploads...
+                    </p>
+                  )}
+                </div>
+
+                {/* Image Preview */}
+                <div className="lg:col-span-2">
+                  <label className={`block text-sm font-semibold mb-2 ${mutedStyle}`}>
+                    Image Preview
+                  </label>
+
+                  {item.image ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                       <img
                         src={item.image}
-                        alt={`About Last ${index + 1}`}
-                        className="w-20 h-20 object-cover rounded-xl border"
+                        alt="About section preview"
+                        className="w-full sm:w-48 h-36 object-cover rounded-xl border border-slate-500/20"
                       />
 
                       <a
                         href={item.image}
                         target="_blank"
-                        rel="noreferrer"
-                        className="text-indigo-600 text-sm font-semibold hover:underline"
+                        rel="noopener noreferrer"
+                        className="text-sm font-semibold text-indigo-500 hover:text-indigo-400 underline cursor-pointer"
                       >
-                        View Image
+                        View Full Image ↗
                       </a>
-
+                    </div>
+                  ) : (
+                    <div className={`p-5 rounded-xl border border-dashed text-sm ${mutedStyle}`}>
+                      No image uploaded yet.
                     </div>
                   )}
                 </div>
 
-
-                {/* DESCRIPTION */}
-                <div className="md:col-span-2">
-
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                {/* Description */}
+                <div className="lg:col-span-2">
+                  <label className={`block text-sm font-semibold mb-2 ${mutedStyle}`}>
                     Description
                   </label>
 
                   <textarea
+                    className={`${inputStyle} min-h-36 resize-y`}
                     name="description"
+                    rows="5"
+                    placeholder="Enter section description"
                     value={item.description || ""}
-                    onChange={(e) =>
-                      handleAboutChange(e, index)
-                    }
-                    placeholder="Enter description"
-                    rows={5}
-                    className="w-full p-3 border border-gray-300 rounded-xl outline-none resize-y focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
+                    onChange={(e) => handleAboutChange(e, index)}
                   />
-
                 </div>
-
               </div>
 
-
-              {/* INDIVIDUAL UPDATE BUTTON */}
-              <div className="flex justify-end mt-5 border-t border-gray-200 pt-5">
-
+              {/* Update Button */}
+              <div className="flex justify-end mt-6 pt-5 border-t border-slate-500/20">
                 <button
                   type="button"
+                  className={buttonStyle}
                   onClick={() => handleUpdate(index)}
                   disabled={
-                    savingId !== null ||
-                    loading ||
-                    !item._id
+                    savingIndex === index ||
+                    uploadingIndex === index
                   }
-                  className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition-all disabled:opacity-50"
                 >
-                  {savingId === item._id
+                  {savingIndex === index
                     ? "Updating..."
-                    : `Update Record ${index + 1}`}
+                    : "Update Section"}
                 </button>
-
               </div>
-
             </div>
-
-          ))
-
-        )}
-
-      </div>
-
-    </section>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

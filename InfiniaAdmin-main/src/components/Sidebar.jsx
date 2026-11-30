@@ -23,7 +23,7 @@ const menuItems = [
 export default function Sidebar({ darkMode, isExpanded, setIsExpanded }) {
   return (
     <aside
-      className={`fixed top-16 left-0 bottom-0 z-40
+      className={`fixed top-22 left-0 bottom-0 z-40
         flex flex-col transition-all duration-300
         border-r shadow-sm
         ${isExpanded ? "w-[220px]" : "w-[65px]"}

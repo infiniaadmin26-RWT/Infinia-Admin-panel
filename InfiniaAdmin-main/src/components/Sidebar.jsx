@@ -1,3 +1,4 @@
+
 import React from "react";
 import { NavLink } from "react-router-dom";
 
@@ -65,7 +66,7 @@ export default function Sidebar({
         h-[calc(100vh-90px)]
         ${isExpanded ? "w-[250px]" : "w-[75px]"}
         transition-all duration-500
-        z-40 shadow-lg 
+        z-40 shadow-lg
 
         ${
           darkMode
@@ -117,28 +118,36 @@ export default function Sidebar({
 
       </div>
 
-      {/* Collapse Button */}
+      {/* Bottom Collapse Button */}
 
-      <div className="absolute top-1/2 -right-4 -translate-y-1/2">
+      <div className="absolute bottom-4 left-0 w-full px-3">
 
         <button
           onClick={toggleSidebar}
-          className="
-            flex items-center justify-center
-            w-9 h-9 rounded-full
+          title={isExpanded ? "Close Sidebar" : "Open Sidebar"}
+          className={`
+            flex items-center
+            ${isExpanded ? "justify-start gap-3 px-3" : "justify-center"}
+            w-full h-11 rounded-xl
             shadow-lg
             bg-indigo-600 text-white
             hover:bg-indigo-700
-            hover:scale-110
+            hover:scale-[1.02]
             transition-all duration-300
             cursor-pointer
-          "
+          `}
         >
 
-          {isExpanded
-            ? <FaChevronLeft />
-            : <FaChevronRight />
-          }
+          {isExpanded ? (
+            <>
+              <FaChevronLeft />
+              <span className="text-sm font-semibold whitespace-nowrap">
+                Close Sidebar
+              </span>
+            </>
+          ) : (
+            <FaChevronRight />
+          )}
 
         </button>
 

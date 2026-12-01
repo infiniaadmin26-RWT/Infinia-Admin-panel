@@ -11,24 +11,24 @@ import Brand from "./Home/Brand.jsx";
 import Event from "./Home/Event.jsx";
 import Product from "./Home/Product.jsx";
 
-export default function MainRoutes() {
+export default function MainRoutes({darkMode}) {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
-      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/" element={<Dashboard darkMode={darkMode}/>} />
+      <Route path="/dashboard" element={<Dashboard darkMode={darkMode}/>} />
 
-      <Route path="/home" element={<Home />} />
-      <Route path="/blog" element={<Blog />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/brand" element={<Brand />} />
+      <Route path="/home" element={<Home darkMode={darkMode}/>} />
+      <Route path="/blog" element={<Blog darkMode={darkMode}/>} />
+      <Route path="/about" element={<About darkMode={darkMode}/>} />
+      <Route path="/brand" element={<Brand darkMode={darkMode}/>} />
 
-      <Route path="/event" element={<Event />} />
-      <Route path="/events" element={<Event />} />
+      <Route path="/event" element={<Event darkMode={darkMode}/>} />
+      <Route path="/events" element={<Event darkMode={darkMode}/>} />
 
-      <Route path="/product" element={<Product />} />
-      <Route path="/products" element={<Product />} />
+      <Route path="/product" element={<Product darkMode={darkMode}/>} />
+      <Route path="/products" element={<Product darkMode={darkMode}/>} />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/" replace darkMode={darkMode}/>} />
     </Routes>
   );
 }

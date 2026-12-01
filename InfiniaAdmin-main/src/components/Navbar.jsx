@@ -6,8 +6,6 @@ import {
   RiDashboardLine,
 } from "react-icons/ri";
 
-import InfiniaLogo from "../assets/InfiniaLogo.png";
-
 export default function Navbar({ onLogout, darkMode, setDarkMode }) {
 
   return (
@@ -26,8 +24,7 @@ export default function Navbar({ onLogout, darkMode, setDarkMode }) {
       <div className="flex items-center gap-3">
 
         <div className="bg-white rounded-xl p-2 shadow-sm">
-          <img
-            src={InfiniaLogo}
+          <img src="/InfiniaLogo.png"
             alt="Infinia Logo"
             className="h-10 w-auto object-contain"
           />

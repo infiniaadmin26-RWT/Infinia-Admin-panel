@@ -1,11 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import toast from "react-hot-toast";
+import Body from "./components/Body";
+import { API_BASE } from "./config";
+
 import { AiOutlineMail } from "react-icons/ai";
 import { TbLock } from "react-icons/tb";
 import { IoLogInOutline } from "react-icons/io5";
 import { MdVerifiedUser } from "react-icons/md";
 import { FiSun, FiMoon } from "react-icons/fi";
 
-function LoginPage() {
+function App() {
   const [credentials, setCredentials] = useState({
     email: "",
     password: "",
@@ -15,10 +21,43 @@ function LoginPage() {
     return localStorage.getItem("theme") === "dark";
   });
 
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const tokenRef = useRef(sessionStorage.getItem("token"));
+  const navigate = useNavigate();
+  const baseUrl = API_BASE;
+
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
     localStorage.setItem("theme", darkMode ? "dark" : "light");
   }, [darkMode]);
+
+  // Verify existing session
+  useEffect(() => {
+    const token = tokenRef.current;
+    const isUserAuthenticated = localStorage.getItem("isAuthenticated");
+
+    if (token && isUserAuthenticated) {
+      axios
+        .post(`${baseUrl}/login/verifyToken`, { token })
+        .then((res) => {
+          if (res.data.valid) {
+            setIsAuthenticated(true);
+          } else {
+            sessionStorage.removeItem("token");
+            localStorage.removeItem("isAuthenticated");
+            tokenRef.current = null;
+          }
+        })
+        .catch(() => {
+          setIsAuthenticated(true);
+        })
+        .finally(() => setIsLoading(false));
+    } else {
+      setIsLoading(false);
+    }
+  }, [baseUrl]);
 
   const handleChange = (e) => {
     setCredentials({
@@ -27,10 +66,61 @@ function LoginPage() {
     });
   };
 
-  const handleVerify = (e) => {
-    e.preventDefault();
-    console.log(credentials);
+  // Backend Login
+
+  // Backend Login
+  const handleVerify = async (event) => {
+    event.preventDefault();
+
+    try {
+      console.log("login function call", `${baseUrl}/login/verify`);
+
+      const response = await axios.post(`${baseUrl}/login/verify`, credentials);
+
+      const { token } = response.data;
+
+      console.log("Token received:", token);
+
+      sessionStorage.setItem("token", token);
+      tokenRef.current = token;
+
+      localStorage.setItem("isAuthenticated", true);
+
+      toast.success("Logged in Successfully");
+      setIsAuthenticated(true);
+
+      navigate("/dashboard");
+    } catch (error) {
+      toast.error("Invalid Credentials");
+      console.log("Error ", error);
+      console.error("Login failed", error);
+    }
   };
+
+  // Logout
+  const handleLogout = () => {
+    sessionStorage.removeItem("token");
+    tokenRef.current = null;
+
+    setIsAuthenticated(false);
+    localStorage.removeItem("isAuthenticated");
+
+    navigate("/");
+  };
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (isAuthenticated) {
+    return (
+      <Body
+        onLogout={handleLogout}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+      />
+    );
+  }
 
   return (
     <div className="relative min-h-screen w-full bg-[#fffdfb] dark:bg-[#080f20] transition-colors duration-300">
@@ -271,22 +361,6 @@ lg:gap-10 lg:px-0 lg:py-0 lg:overflow-hidden"
                 Secure access
               </p>
             </div>
-
-            {/* Free Trial */}
-            <p
-              className="mt-11 text-center text-sm
-            text-gray-500 dark:text-slate-400"
-            >
-              Not a member?{" "}
-              <a
-                href="#"
-                className="font-semibold text-indigo-600
-                hover:text-indigo-500
-                dark:text-orange-400 dark:hover:text-orange-300"
-              >
-                Start a 14 day free trial
-              </a>
-            </p>
           </div>
         </div>
       </div>
@@ -294,4 +368,4 @@ lg:gap-10 lg:px-0 lg:py-0 lg:overflow-hidden"
   );
 }
 
-export default LoginPage;
+export default App;

@@ -12,12 +12,7 @@ export default function Body({
   const [isExpanded, setIsExpanded] = useState(true);
 
   return (
-    <div
-      className={`min-h-screen w-full transition-colors duration-300 ${
-        darkMode ? "bg-slate-900" : "bg-gray-50"
-      }`}
-    >
-      {/* NAVBAR */}
+    <div className={`min-h-screen w-full transition-colors duration-300 ${darkMode ? "bg-slate-900" : "bg-gray-50"}`}>
       <Navbar
         onLogout={onLogout}
         darkMode={darkMode}
@@ -25,9 +20,7 @@ export default function Body({
       />
 
       <div className="flex">
-
-        {/* SIDEBAR - 4px DOWN */}
-        <div className="relative z-20 translate-y-1">
+        <div className="fixed left-0 top-[90px] z-20">
           <Sidebar
             darkMode={darkMode}
             isExpanded={isExpanded}
@@ -35,10 +28,9 @@ export default function Body({
           />
         </div>
 
-        {/* MAIN CONTENT */}
         <main
-          className={`mt-16 ml-0 flex-1 min-h-screen p-4 transition-all duration-300 ${
-            isExpanded ? "ml-[220px]" : "ml-[65px]"
+          className={`mt-16 ml-0 flex-1 min-h-screen transition-all duration-300 ${
+            isExpanded ? "ml-[250px]" : "ml-[75px]"
           } ${
             darkMode
               ? "bg-slate-900 text-white"
@@ -47,7 +39,6 @@ export default function Body({
         >
           <MainRoutes darkMode={darkMode} />
         </main>
-
       </div>
     </div>
   );
